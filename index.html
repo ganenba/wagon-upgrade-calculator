@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storage Upgrade Calculator & Order Logger</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-selected: #1e3a5f;
+      --card-border: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --discord: #5865f2;
+      --discord-hover: #4752c4;
+      --border-radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    button.btn {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.btn:hover {
+      background: var(--card-border);
+      border-color: var(--accent);
+    }
+
+    button.btn-special {
+      background: #8b5cf6;
+      color: #fff;
+      border: none;
+    }
+
+    button.btn-special:hover {
+      background: #7c3aed;
+    }
+
+    button.btn-discord {
+      background: var(--discord);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+    }
+
+    button.btn-discord:hover {
+      background: var(--discord-hover);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 992px) {
+      .layout {
+        grid-template-columns: 1.25fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .tier-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: var(--border-radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .tier-card:hover {
+      transform: translateY(-2px);
+      border-color: #64748b;
+    }
+
+    .tier-card.selected {
+      background: var(--card-selected);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .tier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .tier-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .tier-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: #cbd5e1;
+    }
+
+    .tier-card.selected .tier-badge {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .tier-range {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .tier-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      border-top: 1px solid #334155;
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    .sidebar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .sidebar h2 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge-count {
+      font-size: 0.8rem;
+      background: var(--accent);
+      color: #0f172a;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-control {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+    }
+
+    .webhook-box {
+      margin-bottom: 18px;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+    }
+
+    .discount-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 16px;
+    }
+
+    .discount-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .discount-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .bundle-banner {
+      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(56,189,248,0.2));
+      border: 1px solid #8b5cf6;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #c4b5fd;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 0.92rem;
+    }
+
+    .stat-row.discount-row {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .stat-row.total {
+      font-weight: 700;
+      font-size: 1.15rem;
+      border-top: 1px solid var(--card-border);
+      padding-top: 10px;
+      margin-top: 6px;
+      color: var(--accent);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 16px;
+    }
+
+    .split-box {
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      text-align: center;
+    }
+
+    .split-box .label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .split-box .amount {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 2px;
+    }
+
+    .materials-list {
+      list-style: none;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+    }
+
+    .materials-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .materials-list li:last-child {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 30px 0;
+      font-size: 0.95rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 1000;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Storage Upgrade Calculator</h1>
+      <p>Configure storage orders, calculate 70/30 profit splits, and dispatch invoices directly to Discord.</p>
+    </header>
+
+    <div class="toolbar">
+      <button class="btn btn-special" onclick="selectFullUpgrade()">⚡ Full Upgrade Bundle ($38k)</button>
+      <button class="btn" onclick="selectAll()">Select All (Standard)</button>
+      <button class="btn" onclick="clearAll()">Clear All</button>
+    </div>
+
+    <div class="layout">
+      <!-- Tiers Selection Grid -->
+      <div class="tiers-grid" id="tiersGrid"></div>
+
+      <!-- Live Sidebar -->
+      <div class="sidebar">
+        <h2>
+          <span>Order Details</span>
+          <span class="badge-count" id="selectedCount">0 Tiers</span>
+        </h2>
+
+        <!-- Order Information Fields -->
+        <div class="input-grid">
+          <div class="form-group">
+            <label for="employeeName">Employee Name</label>
+            <input type="text" id="employeeName" class="form-control" placeholder="e.g. John D." />
+          </div>
+          <div class="form-group">
+            <label for="customerName">Customer Name</label>
+            <input type="text" id="customerName" class="form-control" placeholder="e.g. Jane S." />
+          </div>
+        </div>
+
+        <!-- Pricing Tier / Discount -->
+        <div class="section-title">Pricing Mode</div>
+        <div class="discount-group">
+          <button class="discount-btn active" id="btn-standard" onclick="setDiscount('standard')">Standard</button>
+          <button class="discount-btn" id="btn-employee" onclick="setDiscount('employee')">Employee (-10%)</button>
+          <button class="discount-btn" id="btn-manager" onclick="setDiscount('manager')">Manager (At Cost)</button>
+        </div>
+
+        <div id="summaryContent">
+          <div class="empty-state">
+            Tap tier cards or select Full Upgrade to begin.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // WARNING: This webhook is visible to anyone who can view this HTML source.
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1579682510189633567/q9Mv5T89_V-oC579OubyGm7nUQEwuJjaoXaPkYmDFUZrS1-LRlHxedkyEjoVRupto5ar";
+
+    const MATERIAL_PRICES = {
+      softwood: 1.00,
+      hardwood: 2.50,
+      wooden_boards: 1.50,
+      hardwood_boards: 3.50,
+      timber: 6.00,
+      nails: 1.50,
+      wood_plane: 85.00
+    };
+
+    const MATERIAL_NAMES = {
+      softwood: "Softwood",
+      hardwood: "Hardwood",
+      wooden_boards: "Wooden Boards",
+      hardwood_boards: "Hardwood Boards",
+      timber: "Timber",
+      nails: "Nails",
+      wood_plane: "Wood Plane"
+    };
+
+    const TIERS = [
+      { id: 0, name: "Tier 0", range: "150 → 250", price: 400, cash: 150, recipe: { softwood: 20, nails: 10 } },
+      { id: 1, name: "Tier 1", range: "250 → 500", price: 650, cash: 350, recipe: { softwood: 30, wooden_boards: 10, nails: 15 } },
+      { id: 2, name: "Tier 2", range: "500 → 1,000", price: 850, cash: 500, recipe: { softwood: 40, wooden_boards: 20, hardwood: 10, nails: 25 } },
+      { id: 3, name: "Tier 3", range: "1,000 → 1,500", price: 1050, cash: 750, recipe: { wooden_boards: 25, hardwood: 20, nails: 30 } },
+      { id: 4, name: "Tier 4", range: "1,500 → 2,500", price: 1950, cash: 1200, recipe: { wooden_boards: 35, hardwood_boards: 10, timber: 5, nails: 40 } },
+      { id: 5, name: "Tier 5", range: "2,500 → 4,000", price: 2950, cash: 1800, recipe: { wooden_boards: 45, hardwood_boards: 15, timber: 8, nails: 50, wood_plane: 1 } },
+      { id: 6, name: "Tier 6", range: "4,000 → 6,000", price: 3950, cash: 2600, recipe: { hardwood_boards: 20, timber: 12, nails: 60, wood_plane: 2 } },
+      { id: 7, name: "Tier 7", range: "6,000 → 8,000", price: 5300, cash: 3500, recipe: { hardwood_boards: 25, timber: 16, nails: 70, wood_plane: 3 } },
+      { id: 8, name: "Tier 8", range: "8,000 → 10,000", price: 6800, cash: 4500, recipe: { hardwood_boards: 30, timber: 20, nails: 80, wood_plane: 4 } },
+      { id: 9, name: "Tier 9", range: "10,000 → 12,500", price: 8450, cash: 6000, recipe: { hardwood_boards: 40, timber: 25, nails: 90, wood_plane: 5 } },
+      { id: 10, name: "Tier 10", range: "12,500 → 15,000", price: 11150, cash: 8000, recipe: { hardwood_boards: 50, timber: 30, nails: 100, wood_plane: 6 } }
+    ];
+
+    let selectedTierIds = new Set();
+    let currentDiscount = "standard";
+    let isFullUpgradeBundle = false;
+
+    // Load saved webhook on startup
+    window.addEventListener("DOMContentLoaded", () => {
+      renderCards();
+      renderSummary();
+    });
+
+    function formatMoney(num) {
+      return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculateTierMaterialCost(recipe) {
+      let total = 0;
+      for (const [item, qty] of Object.entries(recipe)) {
+        total += (MATERIAL_PRICES[item] || 0) * qty;
+      }
+      return total;
+    }
+
+    function setDiscount(type) {
+      currentDiscount = type;
+      document.querySelectorAll(".discount-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(`btn-${type}`).classList.add("active");
+      renderSummary();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("tiersGrid");
+      grid.innerHTML = "";
+
+      TIERS.forEach(tier => {
+        const matCost = calculateTierMaterialCost(tier.recipe);
+        const netProfit = tier.price - (tier.cash + matCost);
+        const isSelected = selectedTierIds.has(tier.id);
+
+        const card = document.createElement("div");
+        card.className = `tier-card ${isSelected ? "selected" : ""}`;
+        card.onclick = () => toggleTier(tier.id);
+
+        card.innerHTML = `
+          <div class="tier-header">
+            <span class="tier-title">${tier.name}</span>
+            <span class="tier-badge">${isSelected ? "✓ Selected" : "+" + formatMoney(tier.price)}</span>
+          </div>
+          <div class="tier-range">Storage: ${tier.range} lbs</div>
+          <div class="tier-stats">
+            <span>Cash: <strong>${formatMoney(tier.cash)}</strong></span>
+            <span>Base Profit: <strong style="color:var(--success)">${formatMoney(netProfit)}</strong></span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleTier(id) {
+      isFullUpgradeBundle = false;
+      if (selectedTierIds.has(id)) {
+        selectedTierIds.delete(id);
+      } else {
+        selectedTierIds.add(id);
+      }
+      renderCards();
+      renderSummary();
+    }
+
+    function selectAll() {
+      isFullUpgradeBundle = false;
+      TIERS.forEach(t => selectedTierIds.add(t.id));
+      renderCards();
+      renderSummary();
+    }
+
+    function selectFullUpgrade() {
+      isFullUpgradeBundle = true;
+      TIERS.forEach(t => selectedTierIds.add(t.id));
+      renderCards();
+      renderSummary();
+    }
+
+    function clearAll() {
+      isFullUpgradeBundle = false;
+      selectedTierIds.clear();
+      renderCards();
+      renderSummary();
+    }
+
+    function getSummaryData() {
+      const selected = TIERS.filter(t => selectedTierIds.has(t.id));
+      
+      let basePrice = 0;
+      let totalCash = 0;
+      let totalMatCost = 0;
+      let combinedMaterials = {};
+
+      selected.forEach(t => {
+        basePrice += t.price;
+        totalCash += t.cash;
+        for (const [mat, qty] of Object.entries(t.recipe)) {
+          combinedMaterials[mat] = (combinedMaterials[mat] || 0) + qty;
+          totalMatCost += (MATERIAL_PRICES[mat] || 0) * qty;
+        }
+      });
+
+      if (isFullUpgradeBundle) {
+        basePrice = 38000;
+      }
+
+      const totalCost = totalCash + totalMatCost;
+      let finalPrice = basePrice;
+      let discountAmount = 0;
+
+      if (currentDiscount === "employee") {
+        discountAmount = basePrice * 0.10;
+        finalPrice = basePrice - discountAmount;
+      } else if (currentDiscount === "manager") {
+        discountAmount = basePrice - totalCost;
+        finalPrice = totalCost;
+      }
+
+      const netProfit = Math.max(0, finalPrice - totalCost);
+      const employeeShare = netProfit * 0.70;
+      const companyShare = netProfit * 0.30;
+
+      return {
+        selected,
+        basePrice,
+        discountAmount,
+        finalPrice,
+        totalCash,
+        totalMatCost,
+        totalCost,
+        netProfit,
+        employeeShare,
+        companyShare,
+        combinedMaterials,
+        isBundle: isFullUpgradeBundle,
+        pricingMode: currentDiscount
+      };
+    }
+
+    function renderSummary() {
+      const data = getSummaryData();
+      const countEl = document.getElementById("selectedCount");
+      const contentEl = document.getElementById("summaryContent");
+
+      countEl.innerText = `${data.selected.length} Tier${data.selected.length === 1 ? "" : "s"}`;
+
+      if (data.selected.length === 0) {
+        contentEl.innerHTML = `<div class="empty-state">Tap tier cards or select Full Upgrade to begin.</div>`;
+        return;
+      }
+
+      let materialsHtml = "";
+      for (const [matKey, qty] of Object.entries(data.combinedMaterials)) {
+        const itemCost = (MATERIAL_PRICES[matKey] || 0) * qty;
+        materialsHtml += `
+          <li>
+            <span><strong>${qty}x</strong> ${MATERIAL_NAMES[matKey]}</span>
+            <span style="color:var(--text-muted)">${formatMoney(itemCost)}</span>
+          </li>
+        `;
+      }
+
+      let discountRowHtml = "";
+      if (data.pricingMode === "employee") {
+        discountRowHtml = `
+          <div class="stat-row discount-row">
+            <span>Employee Discount (10%):</span>
+            <span>-${formatMoney(data.discountAmount)}</span>
+          </div>
+        `;
+      } else if (data.pricingMode === "manager") {
+        discountRowHtml = `
+          <div class="stat-row discount-row">
+            <span>Manager Discount (At Cost):</span>
+            <span>-${formatMoney(data.discountAmount)}</span>
+          </div>
+        `;
+      }
+
+      contentEl.innerHTML = `
+        ${data.isBundle ? `<div class="bundle-banner">⚡ Full Upgrade Package Activated ($38,000 Flat)</div>` : ''}
+
+        <div class="section-title">Required Materials Checklist</div>
+        <ul class="materials-list">
+          ${materialsHtml}
+        </ul>
+
+        <div class="section-title">Financial Breakdown</div>
+        ${(data.pricingMode !== 'standard' || data.isBundle) ? `
+        <div class="stat-row">
+          <span>${data.isBundle ? 'Package Flat Price:' : 'Base Retail:'}</span>
+          <span>${formatMoney(data.basePrice)}</span>
+        </div>
+        ${discountRowHtml}
+        ` : ''}
+
+        <div class="stat-row" style="font-weight:700">
+          <span>Customer Charge:</span>
+          <strong style="color:var(--accent); font-size:1.1rem;">${formatMoney(data.finalPrice)}</strong>
+        </div>
+        <div class="stat-row">
+          <span>Cash Needed:</span>
+          <span>${formatMoney(data.totalCash)}</span>
+        </div>
+        <div class="stat-row">
+          <span>Material Cost:</span>
+          <span>${formatMoney(data.totalMatCost)}</span>
+        </div>
+        <div class="stat-row">
+          <span>Total Business Cost:</span>
+          <span style="color:var(--warning)">${formatMoney(data.totalCost)}</span>
+        </div>
+        <div class="stat-row total">
+          <span>Net Profit:</span>
+          <span style="color:${data.netProfit > 0 ? 'var(--success)' : 'var(--text-muted)'}">${formatMoney(data.netProfit)}</span>
+        </div>
+
+        <div class="split-grid">
+          <div class="split-box">
+            <div class="label">Employee (70%)</div>
+            <div class="amount" style="color:${data.employeeShare > 0 ? 'var(--success)' : 'var(--text-muted)'}">${formatMoney(data.employeeShare)}</div>
+          </div>
+          <div class="split-box">
+            <div class="label">Company (30%)</div>
+            <div class="amount" style="color:${data.companyShare > 0 ? 'var(--accent)' : 'var(--text-muted)'}">${formatMoney(data.companyShare)}</div>
+          </div>
+        </div>
+
+        <button class="btn btn-discord" style="width:100%; justify-content:center; padding:11px;" onclick="sendToDiscord()">
+          🚀 Send Order to Discord
+        </button>
+      `;
+    }
+
+    async function sendToDiscord() {
+      if (!DISCORD_WEBHOOK_URL) {
+        showToast("Discord webhook is not configured.", "var(--danger)");
+        return;
+      }
+
+      const data = getSummaryData();
+      if (data.selected.length === 0) {
+        showToast("Select at least one tier first!", "var(--warning)");
+        return;
+      }
+
+      const employee = document.getElementById("employeeName").value.trim() || "Not Specified";
+      const customer = document.getElementById("customerName").value.trim() || "Not Specified";
+
+      let matText = "";
+      for (const [matKey, qty] of Object.entries(data.combinedMaterials)) {
+        matText += `• **${qty}x** ${MATERIAL_NAMES[matKey]} (${formatMoney((MATERIAL_PRICES[matKey] || 0) * qty)})\n`;
+      }
+
+      let modeLabel = "Standard Retail";
+      if (data.isBundle) modeLabel = "Full Upgrade Package ($38k)";
+      if (data.pricingMode === "employee") modeLabel += " + Employee 10% Off";
+      if (data.pricingMode === "manager") modeLabel = "Manager (At Cost)";
+
+      const tiersList = data.isBundle 
+        ? "All Tiers (Tier 0 → Tier 10)" 
+        : data.selected.map(t => t.name).join(", ");
+
+      const payload = {
+        embeds: [
+          {
+            title: "📦 Storage Upgrade Order Log",
+            color: 3719160, // #38bdf8
+            fields: [
+              { name: "👷 Employee", value: employee, inline: true },
+              { name: "👤 Customer", value: customer, inline: true },
+              { name: "🏷️ Pricing Plan", value: modeLabel, inline: true },
+              { name: "📋 Tiers Included", value: tiersList, inline: false },
+              { name: "💰 Customer Price", value: `**${formatMoney(data.finalPrice)}**`, inline: true },
+              { name: "💵 Cash Needed", value: formatMoney(data.totalCash), inline: true },
+              { name: "🪵 Material Cost", value: formatMoney(data.totalMatCost), inline: true },
+              { name: "⚙️ Total Business Cost", value: formatMoney(data.totalCost), inline: true },
+              { name: "📈 Net Profit", value: `**${formatMoney(data.netProfit)}**`, inline: true },
+              { name: "\u200B", value: "\u200B", inline: true },
+              { name: "💼 Employee Cut (70%)", value: `**${formatMoney(data.employeeShare)}**`, inline: true },
+              { name: "🏢 Company Cut (30%)", value: `**${formatMoney(data.companyShare)}**`, inline: true },
+              { name: "🧰 Materials Checklist", value: matText || "None", inline: false }
+            ],
+            footer: { text: "Storage Upgrade System" },
+            timestamp: new Date().toISOString()
+          }
+        ]
+      };
+
+      try {
+        const response = await fetch(DISCORD_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          showToast("Successfully sent order to Discord!", "var(--success)");
+        } else {
+          showToast(`Discord Error: ${response.statusText}`, "var(--danger)");
+        }
+      } catch (err) {
+        showToast("Network Error: Could not reach Discord.", "var(--danger)");
+      }
+    }
+
+    function showToast(msg, bg) {
+      const toast = document.getElementById("toast");
+      toast.innerText = msg;
+      toast.style.background = bg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 3000);
+    }
+  </script>
+</body>
+</html>

@@ -407,7 +407,6 @@
   <div class="container">
     <header>
       <h1>Storage Upgrade Calculator</h1>
-      <p>Configure storage orders, calculate 70/30 profit splits, and dispatch invoices directly to Discord.</p>
     </header>
 
     <div class="toolbar">
@@ -484,7 +483,7 @@
 
     const TIERS = [
       { id: 0, name: "Tier 0", range: "150 → 250", price: 400, cash: 150, recipe: { softwood: 20, nails: 10 } },
-      { id: 1, name: "Tier 1", range: "250 → 500", price: 650, cash: 350, recipe: { softwood: 30, wooden_boards: 10, nails: 15 } },
+      { id: 1, name: "Tier 1", range: "250 → 500", price: 650, cash: 250, recipe: { softwood: 30, wooden_boards: 10, nails: 15 } },
       { id: 2, name: "Tier 2", range: "500 → 1,000", price: 850, cash: 500, recipe: { softwood: 40, wooden_boards: 20, hardwood: 10, nails: 25 } },
       { id: 3, name: "Tier 3", range: "1,000 → 1,500", price: 1050, cash: 750, recipe: { wooden_boards: 25, hardwood: 20, nails: 30 } },
       { id: 4, name: "Tier 4", range: "1,500 → 2,500", price: 1950, cash: 1200, recipe: { wooden_boards: 35, hardwood_boards: 10, timber: 5, nails: 40 } },
@@ -619,8 +618,8 @@
       }
 
       const netProfit = Math.max(0, finalPrice - totalCost);
-      const employeeShare = netProfit * 0.70;
-      const companyShare = netProfit * 0.30;
+      const employeeShare = netProfit * 0.60;
+      const companyShare = netProfit * 0.40;
 
       return {
         selected,
@@ -719,11 +718,11 @@
 
         <div class="split-grid">
           <div class="split-box">
-            <div class="label">Employee (70%)</div>
+            <div class="label">Employee (60%)</div>
             <div class="amount" style="color:${data.employeeShare > 0 ? 'var(--success)' : 'var(--text-muted)'}">${formatMoney(data.employeeShare)}</div>
           </div>
           <div class="split-box">
-            <div class="label">Company (30%)</div>
+            <div class="label">Company (40%)</div>
             <div class="amount" style="color:${data.companyShare > 0 ? 'var(--accent)' : 'var(--text-muted)'}">${formatMoney(data.companyShare)}</div>
           </div>
         </div>
@@ -779,8 +778,8 @@
               { name: "⚙️ Total Business Cost", value: formatMoney(data.totalCost), inline: true },
               { name: "📈 Net Profit", value: `**${formatMoney(data.netProfit)}**`, inline: true },
               { name: "\u200B", value: "\u200B", inline: true },
-              { name: "💼 Employee Cut (70%)", value: `**${formatMoney(data.employeeShare)}**`, inline: true },
-              { name: "🏢 Company Cut (30%)", value: `**${formatMoney(data.companyShare)}**`, inline: true },
+              { name: "💼 Employee Cut (60%)", value: `**${formatMoney(data.employeeShare)}**`, inline: true },
+              { name: "🏢 Company Cut (40%)", value: `**${formatMoney(data.companyShare)}**`, inline: true },
               { name: "🧰 Materials Checklist", value: matText || "None", inline: false }
             ],
             footer: { text: "Storage Upgrade System" },

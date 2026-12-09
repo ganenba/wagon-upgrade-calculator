@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Storage Upgrade Calculator & Order Logger</title>
+  <title>Lumber Business Operations Suite</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -15,8 +15,10 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --success: #10b981;
+      --success-hover: #059669;
       --warning: #f59e0b;
       --danger: #ef4444;
+      --danger-hover: #dc2626;
       --discord: #5865f2;
       --discord-hover: #4752c4;
       --border-radius: 12px;
@@ -32,13 +34,64 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      padding: 24px 16px;
+      padding: 16px 16px 140px;
       line-height: 1.5;
     }
 
     .container {
       max-width: 1280px;
       margin: 0 auto;
+    }
+
+    /* Top Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--card-border);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Tab Panes */
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     header {
@@ -48,16 +101,16 @@
 
     header h1 {
       font-size: 2rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 8px;
+      font-weight: 800;
+      margin-bottom: 6px;
     }
 
     header p {
       color: var(--text-muted);
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
+    /* Shared Common Components */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -107,14 +160,35 @@
       background: var(--discord-hover);
     }
 
-    .layout {
+    .btn-clear {
+      background: #334155;
+      color: #fca5a5;
+    }
+
+    .btn-clear:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-submit-green {
+      background: var(--success);
+      color: #0b1120;
+      font-weight: 700;
+    }
+
+    .btn-submit-green:hover {
+      background: var(--success-hover);
+    }
+
+    /* Grid Layout for Tab 1 */
+    .layout-split {
       display: grid;
       grid-template-columns: 1fr;
       gap: 24px;
     }
 
     @media (min-width: 992px) {
-      .layout {
+      .layout-split {
         grid-template-columns: 1.25fr 1fr;
         align-items: start;
       }
@@ -215,6 +289,7 @@
       color: #0f172a;
       padding: 2px 8px;
       border-radius: 999px;
+      font-weight: 700;
     }
 
     .section-title {
@@ -243,15 +318,17 @@
       font-size: 0.8rem;
       color: var(--text-muted);
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .form-control {
-      background: #0f172a;
+      background: #0b1120;
       border: 1px solid var(--card-border);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.9rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
       outline: none;
       transition: border-color 0.2s ease;
     }
@@ -260,19 +337,11 @@
       border-color: var(--accent);
     }
 
-    .webhook-box {
-      margin-bottom: 18px;
-      background: #0f172a;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--card-border);
-    }
-
     .discount-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: #0f172a;
+      background: #0b1120;
       padding: 4px;
       border-radius: 8px;
       border: 1px solid var(--card-border);
@@ -340,7 +409,7 @@
     }
 
     .split-box {
-      background: #0f172a;
+      background: #0b1120;
       padding: 10px;
       border-radius: 8px;
       border: 1px solid var(--card-border);
@@ -361,7 +430,7 @@
 
     .materials-list {
       list-style: none;
-      background: #0f172a;
+      background: #0b1120;
       border-radius: 8px;
       border: 1px solid var(--card-border);
       padding: 8px 12px;
@@ -389,6 +458,270 @@
       font-size: 0.95rem;
     }
 
+    /* Common 2-Column Catalog Panes (Tab 2 & 3) */
+    .info-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .info-bar.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 800px) {
+      .info-bar, .info-bar.two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .columns-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .columns-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column-panel {
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .column-header {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .column-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col-subtotal-badge {
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .col-subtotal-badge.green {
+      color: var(--success);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: #475569;
+    }
+
+    .card-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .item-rate {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .item-rate.green {
+      color: var(--success);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .qty-btn:hover {
+      background: #475569;
+    }
+
+    .qty-input {
+      flex: 1;
+      text-align: center;
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .qty-input::-webkit-inner-spin-button,
+    .qty-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .subtotal {
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Fixed Bottom Footer Summary Bar */
+    .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--card-border);
+      padding: 16px 20px;
+      z-index: 100;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .total-display {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .total-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .total-amount {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .total-amount.green {
+      color: var(--success);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      width: 100%;
+      text-align: right;
+    }
+
+    /* Location Radio Toggle */
+    .location-toggle {
+      display: flex;
+      gap: 8px;
+    }
+
+    .location-option {
+      flex: 1;
+      position: relative;
+    }
+
+    .location-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .location-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .location-option input[type="radio"]:checked + label {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Floating Toast */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -404,64 +737,231 @@
   </style>
 </head>
 <body>
+
   <div class="container">
-    <header>
-      <h1>Storage Upgrade Calculator</h1>
-    </header>
+    <!-- Top Level Tab Controls -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('tab-storage')">
+        📦 Storage Upgrade Calculator
+      </button>
+      <button class="nav-tab" onclick="switchTab('tab-customer')">
+        🛒 Customer Order Calculator
+      </button>
+      <button class="nav-tab" onclick="switchTab('tab-payout')">
+        🌲 Lumber Payout Calculator
+      </button>
+    </nav>
 
-    <div class="toolbar">
-      <button class="btn btn-special" onclick="selectFullUpgrade()">⚡ Full Upgrade Bundle ($38k)</button>
-      <button class="btn" onclick="selectAll()">Select All (Standard)</button>
-      <button class="btn" onclick="clearAll()">Clear All</button>
-    </div>
+    <!-- TAB 1: STORAGE UPGRADE -->
+    <div id="tab-storage" class="tab-pane active">
+      <header>
+        <h1>Storage Upgrade Calculator</h1>
+        <p>Calculate upgrade costs, profit margins, and auto-build materials checklists.</p>
+      </header>
 
-    <div class="layout">
-      <!-- Tiers Selection Grid -->
-      <div class="tiers-grid" id="tiersGrid"></div>
+      <div class="toolbar">
+        <button class="btn btn-special" onclick="selectFullUpgrade()">⚡ Full Upgrade Bundle ($38k)</button>
+        <button class="btn" onclick="selectAllStorage()">Select All (Standard)</button>
+        <button class="btn" onclick="clearAllStorage()">Clear All</button>
+      </div>
 
-      <!-- Live Sidebar -->
-      <div class="sidebar">
-        <h2>
-          <span>Order Details</span>
-          <span class="badge-count" id="selectedCount">0 Tiers</span>
-        </h2>
+      <div class="layout-split">
+        <div class="tiers-grid" id="tiersGrid"></div>
 
-        <!-- Order Information Fields -->
-        <div class="input-grid">
-          <div class="form-group">
-            <label for="employeeName">Employee Name</label>
-            <input type="text" id="employeeName" class="form-control" placeholder="e.g. John D." />
+        <div class="sidebar">
+          <h2>
+            <span>Order Details</span>
+            <span class="badge-count" id="selectedCount">0 Tiers</span>
+          </h2>
+
+          <div class="input-grid">
+            <div class="form-group">
+              <label for="storageEmpName">Employee Name</label>
+              <input type="text" id="storageEmpName" class="form-control" placeholder="e.g. John D." oninput="saveStorageState()" />
+            </div>
+            <div class="form-group">
+              <label for="storageCustName">Customer Name</label>
+              <input type="text" id="storageCustName" class="form-control" placeholder="e.g. Jane S." oninput="saveStorageState()" />
+            </div>
           </div>
-          <div class="form-group">
-            <label for="customerName">Customer Name</label>
-            <input type="text" id="customerName" class="form-control" placeholder="e.g. Jane S." />
+
+          <div class="section-title">Pricing Mode</div>
+          <div class="discount-group">
+            <button class="discount-btn active" id="btn-standard" onclick="setDiscount('standard')">Standard</button>
+            <button class="discount-btn" id="btn-employee" onclick="setDiscount('employee')">Employee (-10%)</button>
+            <button class="discount-btn" id="btn-manager" onclick="setDiscount('manager')">Manager (At Cost)</button>
           </div>
-        </div>
 
-        <!-- Pricing Tier / Discount -->
-        <div class="section-title">Pricing Mode</div>
-        <div class="discount-group">
-          <button class="discount-btn active" id="btn-standard" onclick="setDiscount('standard')">Standard</button>
-          <button class="discount-btn" id="btn-employee" onclick="setDiscount('employee')">Employee (-10%)</button>
-          <button class="discount-btn" id="btn-manager" onclick="setDiscount('manager')">Manager (At Cost)</button>
-        </div>
-
-        <div id="summaryContent">
-          <div class="empty-state">
-            Tap tier cards or select Full Upgrade to begin.
+          <div id="summaryContent">
+            <div class="empty-state">
+              Tap tier cards or select Full Upgrade to begin.
+            </div>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- TAB 2: CUSTOMER ORDER -->
+    <div id="tab-customer" class="tab-pane">
+      <header>
+        <h1>🛒 Customer Order Calculator</h1>
+        <p>Select quantities for raw materials and manufactured goods to calculate customer orders.</p>
+      </header>
+
+      <div class="info-bar">
+        <div class="form-group">
+          <label for="custOrderCust">Customer Name / Organization</label>
+          <input type="text" id="custOrderCust" class="form-control" placeholder="e.g. Jane Smith" oninput="saveCustomerState()">
+        </div>
+        <div class="form-group">
+          <label for="custOrderEmp">Employee / Sales Rep</label>
+          <input type="text" id="custOrderEmp" class="form-control" placeholder="e.g. John Doe" oninput="saveCustomerState()">
+        </div>
+        <div class="form-group">
+          <label for="custOrderStatus">Order Type / Location</label>
+          <select id="custOrderStatus" class="form-control" onchange="saveCustomerState()">
+            <option value="Standard Delivery">🚚 Standard Delivery</option>
+            <option value="Storefront Pickup">🏪 Storefront Pickup</option>
+            <option value="Rush / Priority">⚡ Rush / Priority</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="columns-container">
+        <div class="column-panel">
+          <div class="column-header">
+            <span class="column-title">🌿 Core Materials</span>
+            <span class="col-subtotal-badge" id="cust-core-subtotal">Subtotal: $0.00</span>
+          </div>
+          <div class="item-list" id="cust-core-grid"></div>
+        </div>
+
+        <div class="column-panel">
+          <div class="column-header">
+            <span class="column-title">🪓 Processed Goods & Tools</span>
+            <span class="col-subtotal-badge" id="cust-processed-subtotal">Subtotal: $0.00</span>
+          </div>
+          <div class="item-list" id="cust-processed-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LUMBER PAYOUT -->
+    <div id="tab-payout" class="tab-pane">
+      <header>
+        <h1>🌲 Lumber Payout Calculator</h1>
+        <p>Enter the employee name, delivery spot, and quantities to compute contractor/employee payouts.</p>
+      </header>
+
+      <div class="info-bar two-col">
+        <div class="form-group">
+          <label for="payoutEmp">Employee / Contractor Name</label>
+          <input type="text" id="payoutEmp" class="form-control" placeholder="e.g. John Doe" oninput="savePayoutState()">
+        </div>
+
+        <div class="form-group">
+          <label>Delivery Location</label>
+          <div class="location-toggle">
+            <div class="location-option">
+              <input type="radio" id="payout-loc-store" name="payout_delivery_loc" value="Storefront" checked onchange="savePayoutState()">
+              <label for="payout-loc-store">🏪 Storefront</label>
+            </div>
+            <div class="location-option">
+              <input type="radio" id="payout-loc-backend" name="payout_delivery_loc" value="Back-end Inventory" onchange="savePayoutState()">
+              <label for="payout-loc-backend">📦 Back-end Inventory</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="columns-container">
+        <div class="column-panel">
+          <div class="column-header">
+            <span class="column-title">🌿 Core Materials</span>
+            <span class="col-subtotal-badge green" id="payout-core-subtotal">Subtotal: $0.00</span>
+          </div>
+          <div class="item-list" id="payout-core-grid"></div>
+        </div>
+
+        <div class="column-panel">
+          <div class="column-header">
+            <span class="column-title">🪓 Processed Goods & Tools</span>
+            <span class="col-subtotal-badge green" id="payout-processed-subtotal">Subtotal: $0.00</span>
+          </div>
+          <div class="item-list" id="payout-processed-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED BOTTOM BARS (Visible dynamically per active tab) -->
+
+  <!-- Customer Order Footer Bar -->
+  <div class="footer-bar" id="footer-customer" style="display: none;">
+    <div class="footer-content">
+      <div class="total-display">
+        <span class="total-label">Total Order Amount</span>
+        <span class="total-amount" id="cust-grand-total">$0.00</span>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-clear" onclick="clearCustomerAll()">🔄 Clear All</button>
+        <button class="btn btn-discord" id="cust-send-btn" onclick="sendCustomerOrderToDiscord()">🚀 Log Order to Discord</button>
+      </div>
+      <div class="status-msg" id="cust-status-msg"></div>
+    </div>
+  </div>
+
+  <!-- Lumber Payout Footer Bar -->
+  <div class="footer-bar" id="footer-payout" style="display: none;">
+    <div class="footer-content">
+      <div class="total-display">
+        <span class="total-label">Total Payout</span>
+        <span class="total-amount green" id="payout-grand-total">$0.00</span>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-clear" onclick="resetPayoutAll()">🔄 Clear All</button>
+        <button class="btn btn-submit-green" id="payout-send-btn" onclick="sendPayoutToDiscord()">🚀 Send to Discord</button>
+      </div>
+      <div class="status-msg" id="payout-status-msg"></div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    // WARNING: This webhook is visible to anyone who can view this HTML source.
-    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1579682510189633567/q9Mv5T89_V-oC579OubyGm7nUQEwuJjaoXaPkYmDFUZrS1-LRlHxedkyEjoVRupto5ar";
+    /* ==========================================================================
+       DISCORD WEBHOOKS
+       ========================================================================== */
+    const WEBHOOK_STORAGE = "https://discord.com/api/webhooks/1579682510189633567/q9Mv5T89_V-oC579OubyGm7nUQEwuJjaoXaPkYmDFUZrS1-LRlHxedkyEjoVRupto5ar";
+    const WEBHOOK_CUSTOMER = "https://discord.com/api/webhooks/1569045389305450568/89IcMramTldvZErT7pqQ4vQpiR7pArf7FNv5fpNIt-5bJliiugeZCHQlVVBN3yiuL-XR";
+    const WEBHOOK_PAYOUT   = "https://discord.com/api/webhooks/1569041336550826005/OtLoIAh1wgNLmGymJC42sInacis1PZhB6VLVUcnOVR6wtypP2Rqhk87SQXKeX8GsZYEg";
 
-    const MATERIAL_PRICES = {
+    /* ==========================================================================
+       TAB SWITCHING
+       ========================================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+
+      const targetPane = document.getElementById(tabId);
+      if (targetPane) targetPane.classList.add("active");
+
+      const navButtons = document.querySelectorAll(".nav-tab");
+      if (tabId === "tab-storage") navButtons[0].classList.add("active");
+      if (tabId === "tab-customer") navButtons[1].classList.add("active");
+      if (tabId === "tab-payout") navButtons[2].classList.add("active");
+
+      // Dynamic footer bars
+      document.getElementById("footer-customer").style.display = (tabId === "tab-customer") ? "block" : "none";
+      document.getElementById("footer-payout").style.display = (tabId === "tab-payout") ? "block" : "none";
+
+      localStorage.setItem("active_lumber_tab", tabId);
+    }
+
+    /* ==========================================================================
+       TAB 1: STORAGE UPGRADE CALCULATOR LOGIC
+       ========================================================================== */
+    const STORAGE_MATERIAL_PRICES = {
       softwood: 1.00,
       hardwood: 2.50,
       wooden_boards: 1.50,
@@ -471,7 +971,7 @@
       wood_plane: 85.00
     };
 
-    const MATERIAL_NAMES = {
+    const STORAGE_MATERIAL_NAMES = {
       softwood: "Softwood",
       hardwood: "Hardwood",
       wooden_boards: "Wooden Boards",
@@ -481,7 +981,7 @@
       wood_plane: "Wood Plane"
     };
 
-    const TIERS = [
+    const STORAGE_TIERS = [
       { id: 0, name: "Tier 0", range: "150 → 250", price: 400, cash: 150, recipe: { softwood: 20, nails: 10 } },
       { id: 1, name: "Tier 1", range: "250 → 500", price: 650, cash: 250, recipe: { softwood: 30, wooden_boards: 10, nails: 15 } },
       { id: 2, name: "Tier 2", range: "500 → 1,000", price: 850, cash: 500, recipe: { softwood: 40, wooden_boards: 20, hardwood: 10, nails: 25 } },
@@ -499,12 +999,6 @@
     let currentDiscount = "standard";
     let isFullUpgradeBundle = false;
 
-    // Load saved webhook on startup
-    window.addEventListener("DOMContentLoaded", () => {
-      renderCards();
-      renderSummary();
-    });
-
     function formatMoney(num) {
       return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
@@ -512,30 +1006,23 @@
     function calculateTierMaterialCost(recipe) {
       let total = 0;
       for (const [item, qty] of Object.entries(recipe)) {
-        total += (MATERIAL_PRICES[item] || 0) * qty;
+        total += (STORAGE_MATERIAL_PRICES[item] || 0) * qty;
       }
       return total;
     }
 
-    function setDiscount(type) {
-      currentDiscount = type;
-      document.querySelectorAll(".discount-btn").forEach(btn => btn.classList.remove("active"));
-      document.getElementById(`btn-${type}`).classList.add("active");
-      renderSummary();
-    }
-
-    function renderCards() {
+    function renderStorageCards() {
       const grid = document.getElementById("tiersGrid");
       grid.innerHTML = "";
 
-      TIERS.forEach(tier => {
+      STORAGE_TIERS.forEach(tier => {
         const matCost = calculateTierMaterialCost(tier.recipe);
         const netProfit = tier.price - (tier.cash + matCost);
         const isSelected = selectedTierIds.has(tier.id);
 
         const card = document.createElement("div");
         card.className = `tier-card ${isSelected ? "selected" : ""}`;
-        card.onclick = () => toggleTier(tier.id);
+        card.onclick = () => toggleStorageTier(tier.id);
 
         card.innerHTML = `
           <div class="tier-header">
@@ -552,40 +1039,52 @@
       });
     }
 
-    function toggleTier(id) {
+    function toggleStorageTier(id) {
       isFullUpgradeBundle = false;
       if (selectedTierIds.has(id)) {
         selectedTierIds.delete(id);
       } else {
         selectedTierIds.add(id);
       }
-      renderCards();
-      renderSummary();
+      renderStorageCards();
+      renderStorageSummary();
+      saveStorageState();
     }
 
-    function selectAll() {
+    function selectAllStorage() {
       isFullUpgradeBundle = false;
-      TIERS.forEach(t => selectedTierIds.add(t.id));
-      renderCards();
-      renderSummary();
+      STORAGE_TIERS.forEach(t => selectedTierIds.add(t.id));
+      renderStorageCards();
+      renderStorageSummary();
+      saveStorageState();
     }
 
     function selectFullUpgrade() {
       isFullUpgradeBundle = true;
-      TIERS.forEach(t => selectedTierIds.add(t.id));
-      renderCards();
-      renderSummary();
+      STORAGE_TIERS.forEach(t => selectedTierIds.add(t.id));
+      renderStorageCards();
+      renderStorageSummary();
+      saveStorageState();
     }
 
-    function clearAll() {
+    function clearAllStorage() {
       isFullUpgradeBundle = false;
       selectedTierIds.clear();
-      renderCards();
-      renderSummary();
+      renderStorageCards();
+      renderStorageSummary();
+      saveStorageState();
     }
 
-    function getSummaryData() {
-      const selected = TIERS.filter(t => selectedTierIds.has(t.id));
+    function setDiscount(type) {
+      currentDiscount = type;
+      document.querySelectorAll(".discount-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(`btn-${type}`).classList.add("active");
+      renderStorageSummary();
+      saveStorageState();
+    }
+
+    function getStorageSummaryData() {
+      const selected = STORAGE_TIERS.filter(t => selectedTierIds.has(t.id));
       
       let basePrice = 0;
       let totalCash = 0;
@@ -597,7 +1096,7 @@
         totalCash += t.cash;
         for (const [mat, qty] of Object.entries(t.recipe)) {
           combinedMaterials[mat] = (combinedMaterials[mat] || 0) + qty;
-          totalMatCost += (MATERIAL_PRICES[mat] || 0) * qty;
+          totalMatCost += (STORAGE_MATERIAL_PRICES[mat] || 0) * qty;
         }
       });
 
@@ -638,8 +1137,8 @@
       };
     }
 
-    function renderSummary() {
-      const data = getSummaryData();
+    function renderStorageSummary() {
+      const data = getStorageSummaryData();
       const countEl = document.getElementById("selectedCount");
       const contentEl = document.getElementById("summaryContent");
 
@@ -652,10 +1151,10 @@
 
       let materialsHtml = "";
       for (const [matKey, qty] of Object.entries(data.combinedMaterials)) {
-        const itemCost = (MATERIAL_PRICES[matKey] || 0) * qty;
+        const itemCost = (STORAGE_MATERIAL_PRICES[matKey] || 0) * qty;
         materialsHtml += `
           <li>
-            <span><strong>${qty}x</strong> ${MATERIAL_NAMES[matKey]}</span>
+            <span><strong>${qty}x</strong> ${STORAGE_MATERIAL_NAMES[matKey]}</span>
             <span style="color:var(--text-muted)">${formatMoney(itemCost)}</span>
           </li>
         `;
@@ -727,36 +1226,31 @@
           </div>
         </div>
 
-        <button class="btn btn-discord" style="width:100%; justify-content:center; padding:11px;" onclick="sendToDiscord()">
+        <button class="btn btn-discord" style="width:100%; justify-content:center; padding:11px;" onclick="sendStorageToDiscord()">
           🚀 Send Order to Discord
         </button>
       `;
     }
 
-    async function sendToDiscord() {
-      if (!DISCORD_WEBHOOK_URL) {
-        showToast("Discord webhook is not configured.", "var(--danger)");
-        return;
-      }
-
-      const data = getSummaryData();
+    async function sendStorageToDiscord() {
+      const data = getStorageSummaryData();
       if (data.selected.length === 0) {
         showToast("Select at least one tier first!", "var(--warning)");
         return;
       }
 
-      const employee = document.getElementById("employeeName").value.trim() || "Not Specified";
-      const customer = document.getElementById("customerName").value.trim() || "Not Specified";
+      const employee = document.getElementById("storageEmpName").value.trim() || "Not Specified";
+      const customer = document.getElementById("storageCustName").value.trim() || "Not Specified";
 
       let matText = "";
       for (const [matKey, qty] of Object.entries(data.combinedMaterials)) {
-        matText += `• **${qty}x** ${MATERIAL_NAMES[matKey]} (${formatMoney((MATERIAL_PRICES[matKey] || 0) * qty)})\n`;
+        matText += `• **${qty}x** ${STORAGE_MATERIAL_NAMES[matKey]} (${formatMoney((STORAGE_MATERIAL_PRICES[matKey] || 0) * qty)})\n`;
       }
 
       let modeLabel = "Standard Retail";
       if (data.isBundle) modeLabel = "Full Upgrade Package ($38k)";
       if (data.pricingMode === "employee") modeLabel += " + Employee 10% Off";
-      if (data.pricingMode === "manager") modeLabel = "Manager (At Cost)";
+      if (data.pricingMode === "manager") modeLabel += "Manager (At Cost)";
 
       const tiersList = data.isBundle 
         ? "All Tiers (Tier 0 → Tier 10)" 
@@ -766,7 +1260,7 @@
         embeds: [
           {
             title: "📦 Storage Upgrade Order Log",
-            color: 3719160, // #38bdf8
+            color: 3719160,
             fields: [
               { name: "👷 Employee", value: employee, inline: true },
               { name: "👤 Customer", value: customer, inline: true },
@@ -789,14 +1283,14 @@
       };
 
       try {
-        const response = await fetch(DISCORD_WEBHOOK_URL, {
+        const response = await fetch(WEBHOOK_STORAGE, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
 
         if (response.ok) {
-          showToast("Successfully sent order to Discord!", "var(--success)");
+          showToast("Storage order sent to Discord!", "var(--success)");
         } else {
           showToast(`Discord Error: ${response.statusText}`, "var(--danger)");
         }
@@ -805,6 +1299,477 @@
       }
     }
 
+    function saveStorageState() {
+      const state = {
+        selected: Array.from(selectedTierIds),
+        discount: currentDiscount,
+        isBundle: isFullUpgradeBundle,
+        emp: document.getElementById("storageEmpName").value,
+        cust: document.getElementById("storageCustName").value
+      };
+      localStorage.setItem("storage_calc_state", JSON.stringify(state));
+    }
+
+    function loadStorageState() {
+      const raw = localStorage.getItem("storage_calc_state");
+      if (!raw) return;
+      try {
+        const state = JSON.parse(raw);
+        selectedTierIds = new Set(state.selected || []);
+        currentDiscount = state.discount || "standard";
+        isFullUpgradeBundle = !!state.isBundle;
+        document.getElementById("storageEmpName").value = state.emp || "";
+        document.getElementById("storageCustName").value = state.cust || "";
+        document.querySelectorAll(".discount-btn").forEach(btn => btn.classList.remove("active"));
+        const btn = document.getElementById(`btn-${currentDiscount}`);
+        if (btn) btn.classList.add("active");
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       TAB 2: CUSTOMER ORDER CALCULATOR LOGIC
+       ========================================================================== */
+    const customerCore = [
+      { id: "fibers", name: "Fibers", price: 1.50 },
+      { id: "hardwood", name: "Hardwood", price: 2.25 },
+      { id: "honey", name: "Honey", price: 1.25 },
+      { id: "pulp", name: "Pulp", price: 2.50 },
+      { id: "rubber", name: "Rubber", price: 0.70 },
+      { id: "sap", name: "Sap", price: 0.90 },
+      { id: "softwood", name: "Softwood", price: 0.80 }
+    ];
+
+    const customerProcessed = [
+      { id: "barrels", name: "Barrels", price: 215.00 },
+      { id: "firewood", name: "Firewood", price: 4.75 },
+      { id: "handsaws", name: "Handsaws", price: 90.00 },
+      { id: "hardwood_boards", name: "Hardwood Boards", price: 2.50 },
+      { id: "kindling", name: "Kindling", price: 1.25 },
+      { id: "ladders", name: "Ladders", price: 125.00 },
+      { id: "string", name: "String", price: 2.50 },
+      { id: "timber", name: "Timber", price: 5.00 },
+      { id: "wicker", name: "Wicker", price: 5.00 },
+      { id: "wooden_boards", name: "Wooden Boards", price: 1.25 }
+    ];
+
+    const customerAll = [...customerCore, ...customerProcessed];
+
+    function renderCustomerColumn(items, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-info">
+            <span class="item-name">${item.name}</span>
+            <span class="item-rate">$${item.price.toFixed(2)} ea</span>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="adjustCustomerQty('${item.id}', -1)">−</button>
+            <input type="number" class="qty-input" id="cust-qty-${item.id}" value="0" min="0" oninput="calculateCustomerTotal()">
+            <button class="qty-btn" type="button" onclick="adjustCustomerQty('${item.id}', 1)">+</button>
+          </div>
+          <div class="subtotal" id="cust-sub-${item.id}">Subtotal: $0.00</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function adjustCustomerQty(id, delta) {
+      const input = document.getElementById(`cust-qty-${id}`);
+      let currentVal = parseInt(input.value) || 0;
+      currentVal = Math.max(0, currentVal + delta);
+      input.value = currentVal;
+      calculateCustomerTotal();
+    }
+
+    function calculateCustomerTotal() {
+      let coreTotal = 0;
+      let processedTotal = 0;
+
+      customerCore.forEach(item => {
+        const input = document.getElementById(`cust-qty-${item.id}`);
+        let qty = parseInt(input.value) || 0;
+        if (qty < 0) { qty = 0; input.value = 0; }
+        const sub = qty * item.price;
+        coreTotal += sub;
+        document.getElementById(`cust-sub-${item.id}`).textContent = `Subtotal: $${sub.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      });
+
+      customerProcessed.forEach(item => {
+        const input = document.getElementById(`cust-qty-${item.id}`);
+        let qty = parseInt(input.value) || 0;
+        if (qty < 0) { qty = 0; input.value = 0; }
+        const sub = qty * item.price;
+        processedTotal += sub;
+        document.getElementById(`cust-sub-${item.id}`).textContent = `Subtotal: $${sub.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      });
+
+      const grandTotal = coreTotal + processedTotal;
+
+      document.getElementById("cust-core-subtotal").textContent = `Subtotal: $${coreTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("cust-processed-subtotal").textContent = `Subtotal: $${processedTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("cust-grand-total").textContent = `$${grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      saveCustomerState();
+      return { grandTotal, coreTotal, processedTotal };
+    }
+
+    function clearCustomerAll() {
+      document.getElementById("custOrderCust").value = "";
+      document.getElementById("custOrderEmp").value = "";
+      document.getElementById("custOrderStatus").selectedIndex = 0;
+
+      customerAll.forEach(item => {
+        const input = document.getElementById(`cust-qty-${item.id}`);
+        if (input) input.value = "0";
+        const sub = document.getElementById(`cust-sub-${item.id}`);
+        if (sub) sub.textContent = "Subtotal: $0.00";
+      });
+
+      document.getElementById("cust-core-subtotal").textContent = "Subtotal: $0.00";
+      document.getElementById("cust-processed-subtotal").textContent = "Subtotal: $0.00";
+      document.getElementById("cust-grand-total").textContent = "$0.00";
+      document.getElementById("cust-status-msg").textContent = "";
+      saveCustomerState();
+    }
+
+    async function sendCustomerOrderToDiscord() {
+      const custName = document.getElementById("custOrderCust").value.trim() || "Unspecified Customer";
+      const empName = document.getElementById("custOrderEmp").value.trim() || "Unspecified Staff";
+      const orderType = document.getElementById("custOrderStatus").value;
+      const { grandTotal, coreTotal, processedTotal } = calculateCustomerTotal();
+      const sendBtn = document.getElementById("cust-send-btn");
+      const statusMsg = document.getElementById("cust-status-msg");
+
+      const orderedItems = [];
+      customerAll.forEach(item => {
+        const qty = parseInt(document.getElementById(`cust-qty-${item.id}`).value) || 0;
+        if (qty > 0) {
+          orderedItems.push({
+            name: item.name,
+            qty: qty,
+            price: item.price,
+            subtotal: qty * item.price
+          });
+        }
+      });
+
+      if (orderedItems.length === 0) {
+        showToast("Add at least one item quantity before logging!", "var(--warning)");
+        return;
+      }
+
+      sendBtn.disabled = true;
+      statusMsg.style.color = "#94a3b8";
+      statusMsg.textContent = "Logging order to Discord...";
+
+      const itemFields = orderedItems.map(i => ({
+        name: i.name,
+        value: `${i.qty}x @ $${i.price.toFixed(2)} = **$${i.subtotal.toFixed(2)}**`,
+        inline: true
+      }));
+
+      const payload = {
+        embeds: [{
+          title: "📋 Customer Order Receipt",
+          color: 3719160,
+          fields: [
+            { name: "👤 Customer", value: custName, inline: true },
+            { name: "👷 Sales Rep", value: empName, inline: true },
+            { name: "📍 Order Type", value: orderType, inline: true },
+            ...itemFields,
+            { name: "🌿 Core Subtotal", value: `$${coreTotal.toFixed(2)}`, inline: true },
+            { name: "🪓 Processed Subtotal", value: `$${processedTotal.toFixed(2)}`, inline: true },
+            { name: "💰 Total Order", value: `**$${grandTotal.toFixed(2)}**`, inline: false }
+          ],
+          footer: { text: "Customer Order Calculator System" },
+          timestamp: new Date().toISOString()
+        }]
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_CUSTOMER, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          statusMsg.style.color = "var(--success)";
+          statusMsg.textContent = "Order logged successfully to Discord!";
+          showToast("Order logged successfully!", "var(--success)");
+          setTimeout(() => { clearCustomerAll(); }, 2000);
+        } else {
+          throw new Error(`Server status ${res.status}`);
+        }
+      } catch (err) {
+        statusMsg.style.color = "var(--danger)";
+        statusMsg.textContent = "Error sending order to Discord.";
+        showToast("Error sending order to Discord.", "var(--danger)");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function saveCustomerState() {
+      const qtys = {};
+      customerAll.forEach(i => {
+        const el = document.getElementById(`cust-qty-${i.id}`);
+        if (el) qtys[i.id] = el.value;
+      });
+      const state = {
+        cust: document.getElementById("custOrderCust").value,
+        emp: document.getElementById("custOrderEmp").value,
+        status: document.getElementById("custOrderStatus").value,
+        qtys
+      };
+      localStorage.setItem("customer_order_state", JSON.stringify(state));
+    }
+
+    function loadCustomerState() {
+      const raw = localStorage.getItem("customer_order_state");
+      if (!raw) return;
+      try {
+        const state = JSON.parse(raw);
+        document.getElementById("custOrderCust").value = state.cust || "";
+        document.getElementById("custOrderEmp").value = state.emp || "";
+        if (state.status) document.getElementById("custOrderStatus").value = state.status;
+        if (state.qtys) {
+          customerAll.forEach(i => {
+            if (state.qtys[i.id]) {
+              const el = document.getElementById(`cust-qty-${i.id}`);
+              if (el) el.value = state.qtys[i.id];
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       TAB 3: LUMBER PAYOUT CALCULATOR LOGIC
+       ========================================================================== */
+    const payoutCore = [
+      { id: "fibers", name: "Fibers", price: 1.35 },
+      { id: "hardwood", name: "Hardwood", price: 2.00 },
+      { id: "honey", name: "Honey", price: 0.90 },
+      { id: "pulp", name: "Pulp", price: 2.00 },
+      { id: "rubber", name: "Rubber", price: 0.50 },
+      { id: "sap", name: "Sap", price: 0.75 },
+      { id: "softwood", name: "Softwood", price: 0.70 }
+    ];
+
+    const payoutProcessed = [
+      { id: "barrels", name: "Barrels", price: 200.00 },
+      { id: "firewood", name: "Firewood", price: 4.25 },
+      { id: "handsaw", name: "Handsaws", price: 75.00 },
+      { id: "hardwood_boards", name: "Hardwood Boards", price: 2.00 },
+      { id: "kindling", name: "Kindling", price: 1.00 },
+      { id: "ladders", name: "Ladders", price: 105.00 },
+      { id: "string", name: "String", price: 2.25 },
+      { id: "timber", name: "Timber", price: 4.00 },
+      { id: "varnish", name: "Varnish", price: 20.00 },
+      { id: "wicker", name: "Wicker", price: 3.75 },
+      { id: "wooden_boards", name: "Wooden Boards", price: 0.90 }
+    ];
+
+    const payoutAll = [...payoutCore, ...payoutProcessed];
+
+    function renderPayoutColumn(items, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-info">
+            <span class="item-name">${item.name}</span>
+            <span class="item-rate green">$${item.price.toFixed(2)} ea</span>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="adjustPayoutQty('${item.id}', -1)">−</button>
+            <input type="number" class="qty-input" id="payout-qty-${item.id}" value="0" min="0" oninput="calculatePayoutTotal()">
+            <button class="qty-btn" type="button" onclick="adjustPayoutQty('${item.id}', 1)">+</button>
+          </div>
+          <div class="subtotal" id="payout-sub-${item.id}">Subtotal: $0.00</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function adjustPayoutQty(id, delta) {
+      const input = document.getElementById(`payout-qty-${id}`);
+      let currentVal = parseInt(input.value) || 0;
+      currentVal = Math.max(0, currentVal + delta);
+      input.value = currentVal;
+      calculatePayoutTotal();
+    }
+
+    function calculatePayoutTotal() {
+      let coreTotal = 0;
+      let processedTotal = 0;
+
+      payoutCore.forEach(item => {
+        const input = document.getElementById(`payout-qty-${item.id}`);
+        let qty = parseInt(input.value) || 0;
+        if (qty < 0) { qty = 0; input.value = 0; }
+        const sub = qty * item.price;
+        coreTotal += sub;
+        document.getElementById(`payout-sub-${item.id}`).textContent = `Subtotal: $${sub.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      });
+
+      payoutProcessed.forEach(item => {
+        const input = document.getElementById(`payout-qty-${item.id}`);
+        let qty = parseInt(input.value) || 0;
+        if (qty < 0) { qty = 0; input.value = 0; }
+        const sub = qty * item.price;
+        processedTotal += sub;
+        document.getElementById(`payout-sub-${item.id}`).textContent = `Subtotal: $${sub.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      });
+
+      const grandTotal = coreTotal + processedTotal;
+
+      document.getElementById("payout-core-subtotal").textContent = `Subtotal: $${coreTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("payout-processed-subtotal").textContent = `Subtotal: $${processedTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("payout-grand-total").textContent = `$${grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      savePayoutState();
+      return { grandTotal, coreTotal, processedTotal };
+    }
+
+    function resetPayoutAll() {
+      document.getElementById("payoutEmp").value = "";
+      document.getElementById("payout-loc-store").checked = true;
+      payoutAll.forEach(item => {
+        const el = document.getElementById(`payout-qty-${item.id}`);
+        if (el) el.value = "0";
+        const sub = document.getElementById(`payout-sub-${item.id}`);
+        if (sub) sub.textContent = "Subtotal: $0.00";
+      });
+      document.getElementById("payout-core-subtotal").textContent = "Subtotal: $0.00";
+      document.getElementById("payout-processed-subtotal").textContent = "Subtotal: $0.00";
+      document.getElementById("payout-grand-total").textContent = "$0.00";
+      document.getElementById("payout-status-msg").textContent = "";
+      savePayoutState();
+    }
+
+    async function sendPayoutToDiscord() {
+      const empName = document.getElementById("payoutEmp").value.trim() || "Unspecified Employee";
+      const location = document.querySelector('input[name="payout_delivery_loc"]:checked').value;
+      const { grandTotal, coreTotal, processedTotal } = calculatePayoutTotal();
+      const sendBtn = document.getElementById("payout-send-btn");
+      const statusMsg = document.getElementById("payout-status-msg");
+
+      const itemsTurnedIn = [];
+      payoutAll.forEach(item => {
+        const qty = parseInt(document.getElementById(`payout-qty-${item.id}`).value) || 0;
+        if (qty > 0) {
+          itemsTurnedIn.push({
+            name: item.name,
+            qty: qty,
+            price: item.price,
+            subtotal: qty * item.price
+          });
+        }
+      });
+
+      if (itemsTurnedIn.length === 0) {
+        showToast("Please add at least one material quantity!", "var(--warning)");
+        return;
+      }
+
+      sendBtn.disabled = true;
+      statusMsg.style.color = "#94a3b8";
+      statusMsg.textContent = "Sending payout receipt...";
+
+      const fields = itemsTurnedIn.map(i => ({
+        name: i.name,
+        value: `${i.qty}x @ $${i.price.toFixed(2)} = **$${i.subtotal.toFixed(2)}**`,
+        inline: true
+      }));
+
+      const payload = {
+        embeds: [{
+          title: "🪵 Lumber Material Payout Submission",
+          color: location === "Storefront" ? 1095945 : 3447003,
+          fields: [
+            { name: "Employee", value: empName, inline: true },
+            { name: "Delivery Location", value: location, inline: true },
+            ...fields,
+            { name: "Core Subtotal", value: `$${coreTotal.toFixed(2)}`, inline: true },
+            { name: "Processed Subtotal", value: `$${processedTotal.toFixed(2)}`, inline: true },
+            { name: "Total Payout", value: `**$${grandTotal.toFixed(2)}**`, inline: false }
+          ],
+          footer: { text: "Lumber Calculator Payout System" },
+          timestamp: new Date().toISOString()
+        }]
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_PAYOUT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          statusMsg.style.color = "var(--success)";
+          statusMsg.textContent = "Receipt sent successfully!";
+          showToast("Payout receipt logged to Discord!", "var(--success)");
+          setTimeout(() => { resetPayoutAll(); }, 2000);
+        } else {
+          throw new Error(`Server returned ${res.status}`);
+        }
+      } catch (err) {
+        statusMsg.style.color = "var(--danger)";
+        statusMsg.textContent = "Error sending receipt to Discord.";
+        showToast("Network Error: Could not reach Discord.", "var(--danger)");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function savePayoutState() {
+      const qtys = {};
+      payoutAll.forEach(i => {
+        const el = document.getElementById(`payout-qty-${i.id}`);
+        if (el) qtys[i.id] = el.value;
+      });
+      const checkedLoc = document.querySelector('input[name="payout_delivery_loc"]:checked');
+      const state = {
+        emp: document.getElementById("payoutEmp").value,
+        loc: checkedLoc ? checkedLoc.value : "Storefront",
+        qtys
+      };
+      localStorage.setItem("payout_calc_state", JSON.stringify(state));
+    }
+
+    function loadPayoutState() {
+      const raw = localStorage.getItem("payout_calc_state");
+      if (!raw) return;
+      try {
+        const state = JSON.parse(raw);
+        document.getElementById("payoutEmp").value = state.emp || "";
+        if (state.loc === "Back-end Inventory") {
+          document.getElementById("payout-loc-backend").checked = true;
+        } else {
+          document.getElementById("payout-loc-store").checked = true;
+        }
+        if (state.qtys) {
+          payoutAll.forEach(i => {
+            if (state.qtys[i.id]) {
+              const el = document.getElementById(`payout-qty-${i.id}`);
+              if (el) el.value = state.qtys[i.id];
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       TOAST UTILITY & INITIALIZATION
+       ========================================================================== */
     function showToast(msg, bg) {
       const toast = document.getElementById("toast");
       toast.innerText = msg;
@@ -812,6 +1777,30 @@
       toast.style.display = "block";
       setTimeout(() => { toast.style.display = "none"; }, 3000);
     }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      // 1. Render all tabs
+      renderStorageCards();
+      renderCustomerColumn(customerCore, "cust-core-grid");
+      renderCustomerColumn(customerProcessed, "cust-processed-grid");
+      renderPayoutColumn(payoutCore, "payout-core-grid");
+      renderPayoutColumn(payoutProcessed, "payout-processed-grid");
+
+      // 2. Restore cached states
+      loadStorageState();
+      loadCustomerState();
+      loadPayoutState();
+
+      // 3. Recalculate summaries
+      renderStorageCards();
+      renderStorageSummary();
+      calculateCustomerTotal();
+      calculatePayoutTotal();
+
+      // 4. Restore active tab
+      const savedTab = localStorage.getItem("active_lumber_tab") || "tab-storage";
+      switchTab(savedTab);
+    });
   </script>
 </body>
 </html>
